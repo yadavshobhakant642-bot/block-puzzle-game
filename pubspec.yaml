@@ -1,5 +1,5 @@
 name: block_puzzle_game
-description: Kids Jigsaw Puzzle Game with Levels, Coins, Music & Ads
+description: Kids Jigsaw Puzzle Game with 50 Levels, Coins & Music
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,7 +12,6 @@ dependencies:
   shared_preferences: ^2.3.2
   audioplayers: ^6.1.0
   confetti: ^0.7.0
-  google_mobile_ads: ^6.0.0
 
 dev_dependencies:
   flutter_test:
