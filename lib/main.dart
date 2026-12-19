@@ -49,52 +49,50 @@ class PuzzleLevel {
   int get totalPieces => rows * cols;
 }
 
+// जानवर और धार्मिक/कार्टून थीम की फ़ोटो (कोई फूल नहीं)
+// नोट: अपनी बनाई हुई बाल कृष्ण/गाय और बजरंगबली की असली फ़ोटो यहाँ assets या लिंक से बाद में बदल सकते हैं
 const _kPhotoPool = [
+  {'title': 'Cute Cow', 'url': 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600'},
+  {'title': 'Happy Calf', 'url': 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600'},
   {'title': 'Cute Cat', 'url': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600'},
   {'title': 'Happy Puppy', 'url': 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600'},
   {'title': 'Royal Tiger', 'url': 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600'},
-  {'title': 'Colorful Bird', 'url': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600'},
-  {'title': 'Giant Panda', 'url': 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600'},
   {'title': 'Baby Elephant', 'url': 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600'},
   {'title': 'Golden Lion', 'url': 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600'},
-  {'title': 'Beautiful Flowers', 'url': 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600'},
-  {'title': 'Rainbow Butterfly', 'url': 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600'},
-  {'title': 'Master Ocean', 'url': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600'},
+  {'title': 'Giant Panda', 'url': 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600'},
   {'title': 'Cute Rabbit', 'url': 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600'},
-  {'title': 'Playful Dolphin', 'url': 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600'},
-  {'title': 'Giraffe', 'url': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=600'},
+  {'title': 'Peacock', 'url': 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600'},
+  {'title': 'Playful Monkey', 'url': 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?w=600'},
+  {'title': 'Sweet Parrot', 'url': 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=600'},
+  {'title': 'Gentle Deer', 'url': 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=600'},
   {'title': 'Zebra', 'url': 'https://images.unsplash.com/photo-1501706362039-c06b2d715385?w=600'},
+  {'title': 'Giraffe', 'url': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=600'},
+  {'title': 'Playful Dolphin', 'url': 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600'},
   {'title': 'Koala Bear', 'url': 'https://images.unsplash.com/photo-1459262838948-3e2de6c1ec80?w=600'},
+  {'title': 'Cute Horse', 'url': 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=600'},
+  {'title': 'Colorful Bird', 'url': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600'},
+  {'title': 'White Swan', 'url': 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600'},
 ];
 
-final List<PuzzleLevel> kLevels = List.generate(50, (index) {
+// पूरे 70 लेवल्स (4 से अधिकतम 20 टुकड़े तक)
+final List<PuzzleLevel> kLevels = List.generate(70, (index) {
   final levelNum = index + 1;
   int rows = 2, cols = 2, reward = 20;
 
-  if (levelNum <= 5) {
-    rows = 2; cols = 2; reward = 20;
-  } else if (levelNum <= 10) {
-    rows = 2; cols = 3; reward = 25;
-  } else if (levelNum <= 15) {
-    rows = 2; cols = 4; reward = 30;
+  if (levelNum <= 10) {
+    rows = 2; cols = 2; reward = 20;  // 4 टुकड़े
   } else if (levelNum <= 20) {
-    rows = 3; cols = 3; reward = 35;
-  } else if (levelNum <= 25) {
-    rows = 3; cols = 4; reward = 40;
+    rows = 2; cols = 3; reward = 25;  // 6 टुकड़े
   } else if (levelNum <= 30) {
-    rows = 3; cols = 5; reward = 50;
-  } else if (levelNum <= 35) {
-    rows = 4; cols = 4; reward = 60;
+    rows = 2; cols = 4; reward = 30;  // 8 टुकड़े
   } else if (levelNum <= 40) {
-    rows = 4; cols = 5; reward = 70;
-  } else if (levelNum <= 44) {
-    rows = 5; cols = 5; reward = 85;
-  } else if (levelNum <= 47) {
-    rows = 5; cols = 6; reward = 100;
-  } else if (levelNum <= 49) {
-    rows = 6; cols = 6; reward = 120;
+    rows = 3; cols = 3; reward = 35;  // 9 टुकड़े
+  } else if (levelNum <= 50) {
+    rows = 3; cols = 4; reward = 40;  // 12 टुकड़े
+  } else if (levelNum <= 60) {
+    rows = 4; cols = 4; reward = 50;  // 16 टुकड़े
   } else {
-    rows = 5; cols = 10; reward = 200;
+    rows = 4; cols = 5; reward = 75;  // अधिकतम 20 टुकड़े
   }
 
   final photo = _kPhotoPool[index % _kPhotoPool.length];
@@ -220,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               const Text(
-                '50 Levels • 4 to 50 Pieces • Play & Earn',
+                '70 Levels • 4 to 20 Pieces • Play & Earn',
                 style: TextStyle(fontSize: 14, color: Colors.white70),
               ),
               const SizedBox(height: 16),
@@ -495,16 +493,42 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
           children: [
             Column(
               children: [
-                const SizedBox(height: 16),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'Tap two pieces to swap and complete the picture!',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
-                    textAlign: TextAlign.center,
+                // ऊपरी हिस्सा: निर्देश और कोने में छोटा असली प्रीव्यू (Reference Image)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Tap two pieces to swap & match the picture!',
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // छोटा प्रीव्यू बॉक्स
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.amber, width: 2),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black54, blurRadius: 6),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.network(
+                          widget.level.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.grey),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
+
+                // पज़ल ग्रिड
                 Expanded(
                   child: Center(
                     child: Padding(
@@ -574,6 +598,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
                     ),
                   ),
                 ),
+
                 if (_isSolved)
                   Padding(
                     padding: const EdgeInsets.all(20),
