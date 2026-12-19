@@ -49,7 +49,7 @@ class PuzzleLevel {
   int get totalPieces => rows * cols;
 }
 
-const List> _kPhotoPool = [
+const _kPhotoPool = [
   {'title': 'Cute Cat', 'url': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600'},
   {'title': 'Happy Puppy', 'url': 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600'},
   {'title': 'Royal Tiger', 'url': 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600'},
@@ -72,29 +72,29 @@ final List<PuzzleLevel> kLevels = List.generate(50, (index) {
   int rows = 2, cols = 2, reward = 20;
 
   if (levelNum <= 5) {
-    rows = 2; cols = 2; reward = 20;       // 4 टुकड़े
+    rows = 2; cols = 2; reward = 20;
   } else if (levelNum <= 10) {
-    rows = 2; cols = 3; reward = 25;       // 6 टुकड़े
+    rows = 2; cols = 3; reward = 25;
   } else if (levelNum <= 15) {
-    rows = 2; cols = 4; reward = 30;       // 8 टुकड़े
+    rows = 2; cols = 4; reward = 30;
   } else if (levelNum <= 20) {
-    rows = 3; cols = 3; reward = 35;       // 9 टुकड़े
+    rows = 3; cols = 3; reward = 35;
   } else if (levelNum <= 25) {
-    rows = 3; cols = 4; reward = 40;       // 12 टुकड़े
+    rows = 3; cols = 4; reward = 40;
   } else if (levelNum <= 30) {
-    rows = 3; cols = 5; reward = 50;       // 15 टुकड़े
+    rows = 3; cols = 5; reward = 50;
   } else if (levelNum <= 35) {
-    rows = 4; cols = 4; reward = 60;       // 16 टुकड़े
+    rows = 4; cols = 4; reward = 60;
   } else if (levelNum <= 40) {
-    rows = 4; cols = 5; reward = 70;       // 20 टुकड़े
+    rows = 4; cols = 5; reward = 70;
   } else if (levelNum <= 44) {
-    rows = 5; cols = 5; reward = 85;       // 25 टुकड़े
+    rows = 5; cols = 5; reward = 85;
   } else if (levelNum <= 47) {
-    rows = 5; cols = 6; reward = 100;      // 30 टुकड़े
+    rows = 5; cols = 6; reward = 100;
   } else if (levelNum <= 49) {
-    rows = 6; cols = 6; reward = 120;      // 36 टुकड़े
+    rows = 6; cols = 6; reward = 120;
   } else {
-    rows = 5; cols = 10; reward = 200;     // लेवल 50: 50 टुकड़े!
+    rows = 5; cols = 10; reward = 200;
   }
 
   final photo = _kPhotoPool[index % _kPhotoPool.length];
@@ -434,7 +434,6 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
   }
 
   void _goToNextLevel() {
-    // अभी AdMob के बिना सिम्युलेटेड ऐड ब्रेक
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -445,7 +444,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
     );
     Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
-      Navigator.pop(context); // डायलॉग बंद करें
+      Navigator.pop(context);
       final nextIdx = widget.level.levelNumber;
       if (nextIdx < kLevels.length) {
         Navigator.pushReplacement(
