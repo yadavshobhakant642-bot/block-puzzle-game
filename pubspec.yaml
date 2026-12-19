@@ -1,5 +1,5 @@
 name: block_puzzle_game
-description: 8x8 Block Puzzle Game built with Flutter
+description: Kids Jigsaw Puzzle Game with Levels, Coins, Music & Ads
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,6 +12,7 @@ dependencies:
   shared_preferences: ^2.3.2
   audioplayers: ^6.1.0
   confetti: ^0.7.0
+  google_mobile_ads: ^5.2.0
 
 dev_dependencies:
   flutter_test:
