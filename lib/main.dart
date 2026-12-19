@@ -5,11 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await MobileAds.instance.initialize();
   runApp(const KidsJigsawApp());
 }
 
@@ -51,19 +49,64 @@ class PuzzleLevel {
   int get totalPieces => rows * cols;
 }
 
-// 4 टुकड़ों से शुरू होकर 50 टुकड़ों तक के लेवल
-const List<PuzzleLevel> kLevels = [
-  PuzzleLevel(levelNumber: 1, rows: 2, cols: 2, title: 'Cute Cat', imageUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600', coinReward: 20),
-  PuzzleLevel(levelNumber: 2, rows: 2, cols: 3, title: 'Happy Puppy', imageUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600', coinReward: 25),
-  PuzzleLevel(levelNumber: 3, rows: 2, cols: 4, title: 'Royal Tiger', imageUrl: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600', coinReward: 30),
-  PuzzleLevel(levelNumber: 4, rows: 3, cols: 3, title: 'Colorful Bird', imageUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600', coinReward: 35),
-  PuzzleLevel(levelNumber: 5, rows: 3, cols: 4, title: 'Giant Panda', imageUrl: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600', coinReward: 40),
-  PuzzleLevel(levelNumber: 6, rows: 3, cols: 5, title: 'Baby Elephant', imageUrl: 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600', coinReward: 50),
-  PuzzleLevel(levelNumber: 7, rows: 4, cols: 5, title: 'Golden Lion', imageUrl: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600', coinReward: 60),
-  PuzzleLevel(levelNumber: 8, rows: 5, cols: 5, title: 'Beautiful Flowers', imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600', coinReward: 75),
-  PuzzleLevel(levelNumber: 9, rows: 5, cols: 6, title: 'Rainbow Butterfly', imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600', coinReward: 90),
-  PuzzleLevel(levelNumber: 10, rows: 5, cols: 10, title: 'Master Ocean', imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600', coinReward: 150),
+const List> _kPhotoPool = [
+  {'title': 'Cute Cat', 'url': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600'},
+  {'title': 'Happy Puppy', 'url': 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600'},
+  {'title': 'Royal Tiger', 'url': 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600'},
+  {'title': 'Colorful Bird', 'url': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600'},
+  {'title': 'Giant Panda', 'url': 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600'},
+  {'title': 'Baby Elephant', 'url': 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600'},
+  {'title': 'Golden Lion', 'url': 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600'},
+  {'title': 'Beautiful Flowers', 'url': 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600'},
+  {'title': 'Rainbow Butterfly', 'url': 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600'},
+  {'title': 'Master Ocean', 'url': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600'},
+  {'title': 'Cute Rabbit', 'url': 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600'},
+  {'title': 'Playful Dolphin', 'url': 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600'},
+  {'title': 'Giraffe', 'url': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=600'},
+  {'title': 'Zebra', 'url': 'https://images.unsplash.com/photo-1501706362039-c06b2d715385?w=600'},
+  {'title': 'Koala Bear', 'url': 'https://images.unsplash.com/photo-1459262838948-3e2de6c1ec80?w=600'},
 ];
+
+final List<PuzzleLevel> kLevels = List.generate(50, (index) {
+  final levelNum = index + 1;
+  int rows = 2, cols = 2, reward = 20;
+
+  if (levelNum <= 5) {
+    rows = 2; cols = 2; reward = 20;       // 4 टुकड़े
+  } else if (levelNum <= 10) {
+    rows = 2; cols = 3; reward = 25;       // 6 टुकड़े
+  } else if (levelNum <= 15) {
+    rows = 2; cols = 4; reward = 30;       // 8 टुकड़े
+  } else if (levelNum <= 20) {
+    rows = 3; cols = 3; reward = 35;       // 9 टुकड़े
+  } else if (levelNum <= 25) {
+    rows = 3; cols = 4; reward = 40;       // 12 टुकड़े
+  } else if (levelNum <= 30) {
+    rows = 3; cols = 5; reward = 50;       // 15 टुकड़े
+  } else if (levelNum <= 35) {
+    rows = 4; cols = 4; reward = 60;       // 16 टुकड़े
+  } else if (levelNum <= 40) {
+    rows = 4; cols = 5; reward = 70;       // 20 टुकड़े
+  } else if (levelNum <= 44) {
+    rows = 5; cols = 5; reward = 85;       // 25 टुकड़े
+  } else if (levelNum <= 47) {
+    rows = 5; cols = 6; reward = 100;      // 30 टुकड़े
+  } else if (levelNum <= 49) {
+    rows = 6; cols = 6; reward = 120;      // 36 टुकड़े
+  } else {
+    rows = 5; cols = 10; reward = 200;     // लेवल 50: 50 टुकड़े!
+  }
+
+  final photo = _kPhotoPool[index % _kPhotoPool.length];
+  return PuzzleLevel(
+    levelNumber: levelNum,
+    rows: rows,
+    cols: cols,
+    title: photo['title']!,
+    imageUrl: photo['url']!,
+    coinReward: reward,
+  );
+});
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -137,7 +180,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Top Bar: Title, Coins & Music Toggle
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
@@ -178,12 +220,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
               ),
               const Text(
-                '4 to 50 Pieces • Play & Earn Coins',
+                '50 Levels • 4 to 50 Pieces • Play & Earn',
                 style: TextStyle(fontSize: 14, color: Colors.white70),
               ),
               const SizedBox(height: 16),
-
-              // Levels Grid
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
@@ -256,10 +296,320 @@ class _HomeScreenState extends State<HomeScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Level ${level.levelNumber}:${level.title}',
+                                    'Level ${level.levelNumber}: ${level.title}',
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '${level.totalPieces} Pieces',
+                                        style: const TextStyle(color: Colors.cyanAccent, fontSize: 12),
+                                      ),
+                                      Text(
+                                        '+${level.coinReward} 🪙',
+                                        style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PuzzleGameScreen extends StatefulWidget {
+  final PuzzleLevel level;
+  const PuzzleGameScreen({super.key, required this.level});
+
+  @override
+  State<PuzzleGameScreen> createState() => _PuzzleGameScreenState();
+}
+
+class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
+  late List<int> _currentOrder;
+  int? _selectedIndex;
+  int? _hintIndex;
+  bool _isSolved = false;
+  late ConfettiController _confettiController;
+
+  @override
+  void initState() {
+    super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _initPuzzle();
+  }
+
+  void _initPuzzle() {
+    final total = widget.level.totalPieces;
+    _currentOrder = List.generate(total, (i) => i);
+    _currentOrder.shuffle(Random());
+    if (_isOrderSolved()) {
+      final temp = _currentOrder[0];
+      _currentOrder[0] = _currentOrder[1];
+      _currentOrder[1] = temp;
+    }
+    _isSolved = false;
+    _selectedIndex = null;
+    _hintIndex = null;
+  }
+
+  bool _isOrderSolved() {
+    for (int i = 0; i < _currentOrder.length; i++) {
+      if (_currentOrder[i] != i) return false;
+    }
+    return true;
+  }
+
+  void _onTileTap(int index) {
+    if (_isSolved) return;
+    HapticFeedback.selectionClick();
+
+    setState(() {
+      if (_selectedIndex == null) {
+        _selectedIndex = index;
+      } else if (_selectedIndex == index) {
+        _selectedIndex = null;
+      } else {
+        final temp = _currentOrder[_selectedIndex!];
+        _currentOrder[_selectedIndex!] = _currentOrder[index];
+        _currentOrder[index] = temp;
+        _selectedIndex = null;
+        _hintIndex = null;
+
+        if (_isOrderSolved()) {
+          _onPuzzleSolved();
+        }
+      }
+    });
+  }
+
+  Future<void> _useHint() async {
+    if (_isSolved) return;
+    final prefs = await SharedPreferences.getInstance();
+    int coins = prefs.getInt('coins') ?? 50;
+    if (coins < 10) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Need 10 coins for Hint!')),
+      );
+      return;
+    }
+    await prefs.setInt('coins', coins - 10);
+    for (int i = 0; i < _currentOrder.length; i++) {
+      if (_currentOrder[i] != i) {
+        setState(() => _hintIndex = i);
+        break;
+      }
+    }
+  }
+
+  Future<void> _onPuzzleSolved() async {
+    setState(() => _isSolved = true);
+    HapticFeedback.heavyImpact();
+    _confettiController.play();
+
+    final prefs = await SharedPreferences.getInstance();
+    int coins = prefs.getInt('coins') ?? 50;
+    await prefs.setInt('coins', coins + widget.level.coinReward);
+
+    int unlocked = prefs.getInt('unlocked_level') ?? 1;
+    if (widget.level.levelNumber >= unlocked && widget.level.levelNumber < kLevels.length) {
+      await prefs.setInt('unlocked_level', widget.level.levelNumber + 1);
+    }
+  }
+
+  void _goToNextLevel() {
+    // अभी AdMob के बिना सिम्युलेटेड ऐड ब्रेक
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        title: Text('Short Ad Break'),
+        content: Text('Loading next level... (AdMob will show here after Play Store setup)'),
+      ),
+    );
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      Navigator.pop(context); // डायलॉग बंद करें
+      final nextIdx = widget.level.levelNumber;
+      if (nextIdx < kLevels.length) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PuzzleGameScreen(level: kLevels[nextIdx]),
+          ),
+        );
+      } else {
+        Navigator.pop(context);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = widget.level.rows;
+    final cols = widget.level.cols;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1E1B4B),
+        title: Text('Level ${widget.level.levelNumber} (${widget.level.totalPieces} Pcs)'),
+        actions: [
+          TextButton.icon(
+            onPressed: _useHint,
+            icon: const Icon(Icons.lightbulb, color: Colors.amber),
+            label: const Text('Hint (10🪙)', style: TextStyle(color: Colors.amber)),
+          ),
+        ],
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF1E1B4B), Color(0xFF0F172A)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Column(
+              children: [
+                const SizedBox(height: 16),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Tap two pieces to swap and complete the picture!',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AspectRatio(
+                        aspectRatio: cols / rows,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.amberAccent, width: 2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: GridView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: cols,
+                              crossAxisSpacing: 1.5,
+                              mainAxisSpacing: 1.5,
+                            ),
+                            itemCount: _currentOrder.length,
+                            itemBuilder: (context, index) {
+                              final pieceIndex = _currentOrder[index];
+                              final correctRow = pieceIndex ~/ cols;
+                              final correctCol = pieceIndex % cols;
+                              final isSelected = _selectedIndex == index;
+                              final isHint = _hintIndex == index;
+
+                              return GestureDetector(
+                                onTap: () => _onTileTap(index),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    border: isSelected
+                                        ? Border.all(color: Colors.cyanAccent, width: 3)
+                                        : isHint
+                                            ? Border.all(color: Colors.amber, width: 3)
+                                            : null,
+                                  ),
+                                  child: ClipRect(
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        return OverflowBox(
+                                          maxWidth: constraints.maxWidth * cols,
+                                          maxHeight: constraints.maxHeight * rows,
+                                          alignment: Alignment.topLeft,
+                                          child: Transform.translate(
+                                            offset: Offset(
+                                              -correctCol * constraints.maxWidth,
+                                              -correctRow * constraints.maxHeight,
+                                            ),
+                                            child: Image.network(
+                                              widget.level.imageUrl,
+                                              width: constraints.maxWidth * cols,
+                                              height: constraints.maxHeight * rows,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.grey),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (_isSolved)
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Text(
+                          '🎉 You Won +${widget.level.coinReward} Coins!',
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.amber),
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                          ),
+                          onPressed: _goToNextLevel,
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('NEXT LEVEL', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 12),
+              ],
+            ),
+            ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [Colors.amber, Colors.pink, Colors.cyan, Colors.green, Colors.purple],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
