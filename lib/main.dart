@@ -1,422 +1,265 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:confetti/confetti.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-void main() {
-  runApp(const BlockPuzzleApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
+  runApp(const KidsJigsawApp());
 }
 
-class BlockPuzzleApp extends StatelessWidget {
-  const BlockPuzzleApp({super.key});
+class KidsJigsawApp extends StatelessWidget {
+  const KidsJigsawApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Block Puzzle 8x8',
+      title: 'Kids Jigsaw Puzzle',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF121826),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.deepPurple,
+        brightness: Brightness.dark,
       ),
-      home: const GameScreen(),
+      home: const HomeScreen(),
     );
   }
 }
 
-class BlockPiece {
-  final List<List<int>> shape;
-  final Color color;
-  bool placed;
+class PuzzleLevel {
+  final int levelNumber;
+  final int rows;
+  final int cols;
+  final String title;
+  final String imageUrl;
+  final int coinReward;
 
-  BlockPiece({required this.shape, required this.color, this.placed = false});
+  const PuzzleLevel({
+    required this.levelNumber,
+    required this.rows,
+    required this.cols,
+    required this.title,
+    required this.imageUrl,
+    required this.coinReward,
+  });
+
+  int get totalPieces => rows * cols;
 }
 
-class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+// 4 टुकड़ों से शुरू होकर 50 टुकड़ों तक के लेवल
+const List<PuzzleLevel> kLevels = [
+  PuzzleLevel(levelNumber: 1, rows: 2, cols: 2, title: 'Cute Cat', imageUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600', coinReward: 20),
+  PuzzleLevel(levelNumber: 2, rows: 2, cols: 3, title: 'Happy Puppy', imageUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600', coinReward: 25),
+  PuzzleLevel(levelNumber: 3, rows: 2, cols: 4, title: 'Royal Tiger', imageUrl: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600', coinReward: 30),
+  PuzzleLevel(levelNumber: 4, rows: 3, cols: 3, title: 'Colorful Bird', imageUrl: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600', coinReward: 35),
+  PuzzleLevel(levelNumber: 5, rows: 3, cols: 4, title: 'Giant Panda', imageUrl: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600', coinReward: 40),
+  PuzzleLevel(levelNumber: 6, rows: 3, cols: 5, title: 'Baby Elephant', imageUrl: 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600', coinReward: 50),
+  PuzzleLevel(levelNumber: 7, rows: 4, cols: 5, title: 'Golden Lion', imageUrl: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600', coinReward: 60),
+  PuzzleLevel(levelNumber: 8, rows: 5, cols: 5, title: 'Beautiful Flowers', imageUrl: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600', coinReward: 75),
+  PuzzleLevel(levelNumber: 9, rows: 5, cols: 6, title: 'Rainbow Butterfly', imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600', coinReward: 90),
+  PuzzleLevel(levelNumber: 10, rows: 5, cols: 10, title: 'Master Ocean', imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600', coinReward: 150),
+];
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<GameScreen> createState() => _GameScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
-  static const int gridSize = 8;
-  late List<List<Color?>> board;
-  List<BlockPiece?> tray = [];
-  int score = 0;
-  int highScore = 0;
-  int? hoverRow;
-  int? hoverCol;
-  BlockPiece? draggingPiece;
-  bool isGameOver = false;
-
-  final Random _random = Random();
-
-  final List<List<List<int>>> _shapes = [
-    [[1]],
-    [[1, 1]],
-    [[1], [1]],
-    [[1, 1, 1]],
-    [[1], [1], [1]],
-    [[1, 1], [1, 1]],
-    [[1, 0], [1, 0], [1, 1]],
-    [[1, 1, 1], [0, 1, 0]],
-    [[1, 1, 1, 1]],
-    [[1], [1], [1], [1]],
-    [[1, 1, 0], [0, 1, 1]],
-    [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
-  ];
-
-  final List<Color> _colors = [
-    const Color(0xFF38BDF8), // Sky Blue
-    const Color(0xFFF43F5E), // Rose
-    const Color(0xFF10B981), // Emerald
-    const Color(0xFFF59E0B), // Amber
-    const Color(0xFFA855F7), // Purple
-    const Color(0xFFEC4899), // Pink
-  ];
+class _HomeScreenState extends State<HomeScreen> {
+  int _coins = 50;
+  int _unlockedLevel = 1;
+  bool _musicOn = true;
+  final AudioPlayer _bgmPlayer = AudioPlayer();
 
   @override
   void initState() {
     super.initState();
-    _loadHighScore();
-    _startNewGame();
+    _loadData();
+    _startMusic();
   }
 
-  Future<void> _loadHighScore() async {
+  Future<void> _loadData() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      highScore = prefs.getInt('high_score') ?? 0;
+      _coins = prefs.getInt('coins') ?? 50;
+      _unlockedLevel = prefs.getInt('unlocked_level') ?? 1;
+      _musicOn = prefs.getBool('music_on') ?? true;
     });
   }
 
-  Future<void> _saveHighScore() async {
-    if (score > highScore) {
-      highScore = score;
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('high_score', highScore);
-    }
-  }
-
-  void _startNewGame() {
-    setState(() {
-      board = List.generate(gridSize, (_) => List.filled(gridSize, null));
-      score = 0;
-      isGameOver = false;
-      _refillTray();
-    });
-  }
-
-  void _refillTray() {
-    tray = List.generate(3, (_) {
-      final shape = _shapes[_random.nextInt(_shapes.length)];
-      final color = _colors[_random.nextInt(_colors.length)];
-      return BlockPiece(shape: shape, color: color);
-    });
-    _checkGameOver();
-  }
-
-  bool _canPlace(BlockPiece piece, int startRow, int startCol) {
-    for (int r = 0; r < piece.shape.length; r++) {
-      for (int c = 0; c < piece.shape[r].length; c++) {
-        if (piece.shape[r][c] == 1) {
-          int tr = startRow + r;
-          int tc = startCol + c;
-          if (tr < 0 || tr >= gridSize || tc < 0 || tc >= gridSize || board[tr][tc] != null) {
-            return false;
-          }
-        }
-      }
-    }
-    return true;
-  }
-
-  void _placePiece(int trayIndex, int startRow, int startCol) {
-    final piece = tray[trayIndex];
-    if (piece == null || !_canPlace(piece, startRow, startCol)) return;
-
-    HapticFeedback.lightImpact();
-
-    int blocksPlaced = 0;
-    setState(() {
-      for (int r = 0; r < piece.shape.length; r++) {
-        for (int c = 0; c < piece.shape[r].length; c++) {
-          if (piece.shape[r][c] == 1) {
-            board[startRow + r][startCol + c] = piece.color;
-            blocksPlaced++;
-          }
-        }
-      }
-      score += blocksPlaced;
-      tray[trayIndex] = null;
-      _clearLines();
-
-      if (tray.every((element) => element == null)) {
-        _refillTray();
-      } else {
-        _checkGameOver();
-      }
-      _saveHighScore();
-    });
-  }
-
-  void _clearLines() {
-    List<int> fullRows = [];
-    List<int> fullCols = [];
-
-    for (int r = 0; r < gridSize; r++) {
-      if (board[r].every((cell) => cell != null)) {
-        fullRows.add(r);
-      }
-    }
-
-    for (int c = 0; c < gridSize; c++) {
-      bool full = true;
-      for (int r = 0; r < gridSize; r++) {
-        if (board[r][c] == null) {
-          full = false;
-          break;
-        }
-      }
-      if (full) fullCols.add(c);
-    }
-
-    int clearedCount = fullRows.length + fullCols.length;
-    if (clearedCount > 0) {
-      HapticFeedback.mediumImpact();
-      for (int r in fullRows) {
-        for (int c = 0; c < gridSize; c++) {
-          board[r][c] = null;
-        }
-      }
-      for (int c in fullCols) {
-        for (int r = 0; r < gridSize; r++) {
-          board[r][c] = null;
-        }
-      }
-      score += 10 * clearedCount * clearedCount;
-    }
-  }
-
-  void _checkGameOver() {
-    bool anyMovePossible = false;
-    for (final piece in tray) {
-      if (piece == null) continue;
-      for (int r = 0; r < gridSize; r++) {
-        for (int c = 0; c < gridSize; c++) {
-          if (_canPlace(piece, r, c)) {
-            anyMovePossible = true;
-            break;
-          }
-        }
-        if (anyMovePossible) break;
-      }
-      if (anyMovePossible) break;
-    }
-    if (!anyMovePossible) {
-      isGameOver = true;
-    }
-  }
-
-  Widget _buildPieceWidget(BlockPiece piece, double cellSize) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(piece.shape.length, (r) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(piece.shape[r].length, (c) {
-            final isFilled = piece.shape[r][c] == 1;
-            return Container(
-              width: cellSize,
-              height: cellSize,
-              margin: const EdgeInsets.all(1.5),
-              decoration: BoxDecoration(
-                color: isFilled ? piece.color : Colors.transparent,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            );
-          }),
+  Future<void> _startMusic() async {
+    try {
+      await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+      await _bgmPlayer.setVolume(0.25);
+      if (_musicOn) {
+        await _bgmPlayer.play(
+          UrlSource('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'),
         );
-      }),
-    );
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleMusic() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() => _musicOn = !_musicOn);
+    await prefs.setBool('music_on', _musicOn);
+    if (_musicOn) {
+      await _startMusic();
+    } else {
+      await _bgmPlayer.pause();
+    }
+  }
+
+  @override
+  void dispose() {
+    _bgmPlayer.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('Block Puzzle 8x8', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _startNewGame,
-            tooltip: 'New Game',
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF1E1B4B), Color(0xFF312E81), Color(0xFF0F172A)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Score Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('SCORE', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                      Text('$score', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text('BEST', style: TextStyle(color: Colors.amber, fontSize: 12)),
-                      Text('$highScore', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.amber)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const Spacer(),
-
-            // 8x8 Board
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: gridSize,
-                      crossAxisSpacing: 3,
-                      mainAxisSpacing: 3,
-                    ),
-                    itemCount: gridSize * gridSize,
-                    itemBuilder: (context, index) {
-                      final r = index ~/ gridSize;
-                      final c = index % gridSize;
-                      final cellColor = board[r][c];
-
-                      return DragTarget<int>(
-                        onWillAcceptWithDetails: (details) {
-                          final piece = tray[details.data];
-                          if (piece != null && _canPlace(piece, r, c)) {
-                            setState(() {
-                              hoverRow = r;
-                              hoverCol = c;
-                              draggingPiece = piece;
-                            });
-                            return true;
-                          }
-                          return false;
-                        },
-                        onLeave: (_) {
-                          setState(() {
-                            hoverRow = null;
-                            hoverCol = null;
-                            draggingPiece = null;
-                          });
-                        },
-                        onAcceptWithDetails: (details) {
-                          _placePiece(details.data, r, c);
-                          setState(() {
-                            hoverRow = null;
-                            hoverCol = null;
-                            draggingPiece = null;
-                          });
-                        },
-                        builder: (context, candidateData, rejectedData) {
-                          Color displayColor = cellColor ?? const Color(0xFF0F172A);
-                          if (hoverRow != null && hoverCol != null && draggingPiece != null) {
-                            final pr = r - hoverRow!;
-                            final pc = c - hoverCol!;
-                            if (pr >= 0 && pr < draggingPiece!.shape.length &&
-                                pc >= 0 && pc < draggingPiece!.shape[pr].length &&
-                                draggingPiece!.shape[pr][pc] == 1) {
-                              displayColor = draggingPiece!.color.withOpacity(0.45);
-                            }
-                          }
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: displayColor,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-
-            const Spacer(),
-
-            // Game Over Banner
-            if (isGameOver)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.redAccent.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.redAccent),
-                ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Top Bar: Title, Coins & Music Toggle
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('No Moves Left!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ElevatedButton(
-                      onPressed: _startNewGame,
-                      child: const Text('Play Again'),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.amber),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.monetization_on, color: Colors.amber, size: 22),
+                          const SizedBox(width: 6),
+                          Text(
+                            '$_coins',
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.amber),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _toggleMusic,
+                      icon: Icon(
+                        _musicOn ? Icons.music_note : Icons.music_off,
+                        color: _musicOn ? Colors.greenAccent : Colors.grey,
+                        size: 28,
+                      ),
                     ),
                   ],
                 ),
               ),
-
-            // Bottom Tray (3 Draggable Blocks)
-            Container(
-              height: 120,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(3, (index) {
-                  final piece = tray[index];
-                  if (piece == null) return const SizedBox(width: 80);
-
-                  return Draggable<int>(
-                    data: index,
-                    feedback: Material(
-                      color: Colors.transparent,
-                      child: Transform.translate(
-                        offset: const Offset(-20, -60),
-                        child: _buildPieceWidget(piece, 34),
-                      ),
-                    ),
-                    childWhenDragging: Opacity(
-                      opacity: 0.25,
-                      child: _buildPieceWidget(piece, 18),
-                    ),
-                    child: _buildPieceWidget(piece, 18),
-                  );
-                }),
+              const SizedBox(height: 8),
+              const Text(
+                'Kids Jigsaw Puzzle',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-    );
-  }
-}
+              const Text(
+                '4 to 50 Pieces • Play & Earn Coins',
+                style: TextStyle(fontSize: 14, color: Colors.white70),
+              ),
+              const SizedBox(height: 16),
+
+              // Levels Grid
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 0.9,
+                  ),
+                  itemCount: kLevels.length,
+                  itemBuilder: (context, index) {
+                    final level = kLevels[index];
+                    final isLocked = level.levelNumber > _unlockedLevel;
+
+                    return GestureDetector(
+                      onTap: isLocked
+                          ? () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Complete previous level to unlock!')),
+                              );
+                            }
+                          : () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => PuzzleGameScreen(level: level),
+                                ),
+                              );
+                              _loadData();
+                            },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: Colors.white.withOpacity(0.1),
+                          border: Border.all(
+                            color: isLocked ? Colors.white24 : Colors.amberAccent.withOpacity(0.8),
+                            width: 1.5,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.network(
+                              level.imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.indigo),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Colors.transparent, Colors.black.withOpacity(0.85)],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                              ),
+                            ),
+                            if (isLocked)
+                              Container(
+                                color: Colors.black54,
+                                child: const Center(
+                                  child: Icon(Icons.lock, color: Colors.white70, size: 42),
+                                ),
+                              ),
+                            Positioned(
+                              bottom: 10,
+                              left: 10,
+                              right: 10,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Level ${level.levelNumber}:${level.title}',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.
