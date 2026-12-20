@@ -35,6 +35,7 @@ class PuzzleLevel {
   final int cols;
   final String title;
   final String imageUrl;
+  final bool isAsset;
   final int coinReward;
 
   const PuzzleLevel({
@@ -43,35 +44,35 @@ class PuzzleLevel {
     required this.cols,
     required this.title,
     required this.imageUrl,
+    required this.isAsset,
     required this.coinReward,
   });
 
   int get totalPieces => rows * cols;
 }
 
-// जानवर और धार्मिक/कार्टून थीम की फ़ोटो (कोई फूल नहीं)
-// नोट: अपनी बनाई हुई बाल कृष्ण/गाय और बजरंगबली की असली फ़ोटो यहाँ assets या लिंक से बाद में बदल सकते हैं
+// बाल कृष्ण और गाय (ऑफ़लाइन asset) + प्यारे जानवर (कोई फूल नहीं)
 const _kPhotoPool = [
-  {'title': 'Cute Cow', 'url': 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600'},
-  {'title': 'Happy Calf', 'url': 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600'},
-  {'title': 'Cute Cat', 'url': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600'},
-  {'title': 'Happy Puppy', 'url': 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600'},
-  {'title': 'Royal Tiger', 'url': 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600'},
-  {'title': 'Baby Elephant', 'url': 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600'},
-  {'title': 'Golden Lion', 'url': 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600'},
-  {'title': 'Giant Panda', 'url': 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600'},
-  {'title': 'Cute Rabbit', 'url': 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600'},
-  {'title': 'Peacock', 'url': 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600'},
-  {'title': 'Playful Monkey', 'url': 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?w=600'},
-  {'title': 'Sweet Parrot', 'url': 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=600'},
-  {'title': 'Gentle Deer', 'url': 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=600'},
-  {'title': 'Zebra', 'url': 'https://images.unsplash.com/photo-1501706362039-c06b2d715385?w=600'},
-  {'title': 'Giraffe', 'url': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=600'},
-  {'title': 'Playful Dolphin', 'url': 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600'},
-  {'title': 'Koala Bear', 'url': 'https://images.unsplash.com/photo-1459262838948-3e2de6c1ec80?w=600'},
-  {'title': 'Cute Horse', 'url': 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=600'},
-  {'title': 'Colorful Bird', 'url': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600'},
-  {'title': 'White Swan', 'url': 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600'},
+  {'title': 'Bal Krishna & Cow', 'url': '1797690989919.png', 'asset': 'true'},
+  {'title': 'Cute Cow', 'url': 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600', 'asset': 'false'},
+  {'title': 'Happy Calf', 'url': 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600', 'asset': 'false'},
+  {'title': 'Cute Cat', 'url': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600', 'asset': 'false'},
+  {'title': 'Happy Puppy', 'url': 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600', 'asset': 'false'},
+  {'title': 'Royal Tiger', 'url': 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600', 'asset': 'false'},
+  {'title': 'Baby Elephant', 'url': 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600', 'asset': 'false'},
+  {'title': 'Golden Lion', 'url': 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600', 'asset': 'false'},
+  {'title': 'Giant Panda', 'url': 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600', 'asset': 'false'},
+  {'title': 'Cute Rabbit', 'url': 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600', 'asset': 'false'},
+  {'title': 'Peacock', 'url': 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600', 'asset': 'false'},
+  {'title': 'Playful Monkey', 'url': 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?w=600', 'asset': 'false'},
+  {'title': 'Sweet Parrot', 'url': 'https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=600', 'asset': 'false'},
+  {'title': 'Gentle Deer', 'url': 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=600', 'asset': 'false'},
+  {'title': 'Zebra', 'url': 'https://images.unsplash.com/photo-1501706362039-c06b2d715385?w=600', 'asset': 'false'},
+  {'title': 'Giraffe', 'url': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=600', 'asset': 'false'},
+  {'title': 'Playful Dolphin', 'url': 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600', 'asset': 'false'},
+  {'title': 'Koala Bear', 'url': 'https://images.unsplash.com/photo-1459262838948-3e2de6c1ec80?w=600', 'asset': 'false'},
+  {'title': 'Cute Horse', 'url': 'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=600', 'asset': 'false'},
+  {'title': 'Colorful Bird', 'url': 'https://images.unsplash.com/photo-1444464666168-49d633b86797?w=600', 'asset': 'false'},
 ];
 
 // पूरे 70 लेवल्स (4 से अधिकतम 20 टुकड़े तक)
@@ -102,9 +103,29 @@ final List<PuzzleLevel> kLevels = List.generate(70, (index) {
     cols: cols,
     title: photo['title']!,
     imageUrl: photo['url']!,
+    isAsset: photo['asset'] == 'true',
     coinReward: reward,
   );
 });
+
+Widget buildPuzzleImage(PuzzleLevel level, {double? width, double? height}) {
+  if (level.isAsset) {
+    return Image.asset(
+      level.imageUrl,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.indigo),
+    );
+  }
+  return Image.network(
+    level.imageUrl,
+    width: width,
+    height: height,
+    fit: BoxFit.cover,
+    errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.indigo),
+  );
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -244,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             }
                           : () async {
+                              SystemSound.play(SystemSoundType.click);
                               await Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -265,11 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            Image.network(
-                              level.imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.indigo),
-                            ),
+                            buildPuzzleImage(level),
                             Container(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
@@ -375,6 +393,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
 
   void _onTileTap(int index) {
     if (_isSolved) return;
+    SystemSound.play(SystemSoundType.click);
     HapticFeedback.selectionClick();
 
     setState(() {
@@ -418,6 +437,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
 
   Future<void> _onPuzzleSolved() async {
     setState(() => _isSolved = true);
+    SystemSound.play(SystemSoundType.alert);
     HapticFeedback.heavyImpact();
     _confettiController.play();
 
@@ -437,7 +457,7 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
       barrierDismissible: false,
       builder: (_) => const AlertDialog(
         title: Text('Short Ad Break'),
-        content: Text('Loading next level... (AdMob will show here after Play Store setup)'),
+        content: Text('Loading next level... (Add your AdMob ID here when ready)'),
       ),
     );
     Future.delayed(const Duration(seconds: 2), () {
@@ -493,7 +513,6 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
           children: [
             Column(
               children: [
-                // ऊपरी हिस्सा: निर्देश और कोने में छोटा असली प्रीव्यू (Reference Image)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Row(
@@ -506,7 +525,6 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // छोटा प्रीव्यू बॉक्स
                       Container(
                         width: 72,
                         height: 72,
@@ -518,17 +536,11 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
                           ],
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          widget.level.imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.grey),
-                        ),
+                        child: buildPuzzleImage(widget.level),
                       ),
                     ],
                   ),
                 ),
-
-                // पज़ल ग्रिड
                 Expanded(
                   child: Center(
                     child: Padding(
@@ -577,12 +589,10 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
                                               -correctCol * constraints.maxWidth,
                                               -correctRow * constraints.maxHeight,
                                             ),
-                                            child: Image.network(
-                                              widget.level.imageUrl,
+                                            child: buildPuzzleImage(
+                                              widget.level,
                                               width: constraints.maxWidth * cols,
                                               height: constraints.maxHeight * rows,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.grey),
                                             ),
                                           ),
                                         );
@@ -598,7 +608,6 @@ class _PuzzleGameScreenState extends State<PuzzleGameScreen> {
                     ),
                   ),
                 ),
-
                 if (_isSolved)
                   Padding(
                     padding: const EdgeInsets.all(20),
